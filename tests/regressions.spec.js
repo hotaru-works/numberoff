@@ -34,6 +34,8 @@ const leaves = (page) =>
     return e.defaultPrevented;
   });
 const settled = async (page) => {
+  // the photo has to be opened first: before that there is nothing to detect, and "not busy" is already true
+  await expect(page.locator("#th .tb:not(.add)").first()).toBeVisible();
   await expect(page.locator("#mst")).not.toHaveClass("ld", { timeout: 60_000 });
   await expect(page.locator("#busy")).toBeHidden({ timeout: 60_000 });
 };
