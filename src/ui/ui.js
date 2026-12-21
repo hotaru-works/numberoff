@@ -140,8 +140,9 @@ function busyUI() {
 setInterval(() => {
   if (!$("#busy").hidden) busyUI();
 }, 1e3);
+let goN = 0;
 async function goImg(i) {
-  const it = state.items[i];
+  const it = state.items[i], n = ++goN;
   if (!it) return;
   if (!it.bmp) {
     try {
@@ -150,7 +151,8 @@ async function goImg(i) {
       return;
     }
   }
-  if (state.items[i] !== it) return;
+  // another photo was tapped while this one was opening: the last tap wins
+  if (n != goN || state.items[i] !== it) return;
   state.cur = i;
   state.mode = "";
   ui();

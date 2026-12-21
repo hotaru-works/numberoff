@@ -1,5 +1,6 @@
 // 検出結果の整形（タイル分割、プレート形状への補正、誤検知の除外）
 import { infer } from "./model.js";
+import { addFound } from "../editor/history.js";
 import { ensureBmp } from "../files.js";
 import { bbq, hull2, iou, med, nms, ovr, parea, quad4, rq } from "../geometry.js";
 import { tr } from "../i18n.js";
@@ -454,7 +455,7 @@ async function detect(it) {
     const add = [...fit.map((f) => ({ q: f.q })), ...shapeBoxes(bmp, rest, fit.length ? priorOf(fit) : null)].filter((n) => !it.boxes.some((o) => ovr(bbq(o.q), bbq(n.q)) > 0.4));
     pg(1);
     if (add.length) {
-      it.boxes.push(...add);
+      addFound(it, add);
       it.ok = false;
     }
   } catch (_) {

@@ -16,7 +16,7 @@ function pt(e) {
 }
 const VW = cv.parentElement;
 VW.onpointerdown = (e) => {
-  if (state.cur < 0 || e.target.closest("#zc,#delb,#undo,#redo")) return;
+  if (e.button > 0 || state.cur < 0 || e.target.closest("#zc,#delb,#undo,#redo")) return;
   // a touch during the zoom animation (right after selecting a plate) ends it at once:
   // otherwise the finger position is read from a photo that is still moving and the plate jumps
   if (cv.classList.contains("anim")) cv.classList.remove("anim");
@@ -24,7 +24,7 @@ VW.onpointerdown = (e) => {
   P.set(e.pointerId, [e.clientX, e.clientY]);
   if (P.size > 2) return;
   if (P.size == 2) {
-    state.drag = null;
+    dropDrag();
     state.g0 = gest();
     draw();
     return;
@@ -79,9 +79,21 @@ VW.onpointerup = (e) => {
 VW.onpointercancel = (e) => {
   P.delete(e.pointerId);
   state.g0 = null;
-  state.drag = null;
+  dropDrag();
   draw();
 };
+// a drag that is cut short (a second finger, a system gesture) is undone:
+// otherwise the mask stayed moved without an undo step, and a photo marked OK stayed OK
+function dropDrag() {
+  const d = state.drag, it = state.items[state.cur];
+  state.drag = null;
+  if (!d || !it) return;
+  if (d.sn) it.boxes = d.sn;
+  else if (d.m == "c") {
+    it.cx = d.cx;
+    it.cy = d.cy;
+  }
+}
 const inCrop = (p) => {
   const it = state.items[state.cur];
   if (!state.ratio) return true;

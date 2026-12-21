@@ -18,6 +18,14 @@ function pushHist(it, sn) {
   if (it.hist.length > 40) it.hist.shift();
   it.fut = [];
 }
+// plates that automatic detection adds are not an undo step: every earlier step gets them too,
+// so undoing something done during detection never uncovers a plate
+function addFound(it, add) {
+  const cp = () => add.map((b) => ({ q: b.q.map((v) => [...v]) }));
+  for (const e of [...it.hist || [], ...it.fut || []]) e.b.push(...cp());
+  if (state.drag && state.drag.sn && it === state.items[state.cur]) state.drag.sn.push(...cp());
+  it.boxes.push(...add);
+}
 function afterHist(it) {
   state.cf = false;
   it.ok = false;
@@ -47,6 +55,7 @@ $("#redo").onclick = () => {
   afterHist(it);
 };
 export {
+  addFound,
   pushHist,
   snap
 };

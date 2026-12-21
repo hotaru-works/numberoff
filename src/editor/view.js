@@ -295,7 +295,7 @@ $("#bprev").onclick = () => stepBox(-1);
 $("#bnext").onclick = () => stepBox(1);
 function setFull(on) {
   document.body.classList.toggle("fs", on);
-  $("#fs").setAttribute("aria-label", on ? "全画面を閉じる" : "全画面");
+  $("#fs").setAttribute("aria-label", tr(on ? "全画面を閉じる" : "全画面"));
   placeStrip();
   fitView();
   zr();
@@ -488,8 +488,12 @@ $("#zh").onclick = () => {
 };
 cv.parentElement.addEventListener("wheel", (e) => {
   e.preventDefault();
+  // a sideways swipe on a trackpad is not a zoom
+  if (!e.deltaY) return;
+  // one notch of a mouse wheel is about 1.2x; the many small steps of a trackpad zoom gently
+  const dy = Math.max(-100, Math.min(100, e.deltaY * (e.deltaMode ? 33 : 1)));
   const r = cv.parentElement.getBoundingClientRect();
-  zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - r.left, e.clientY - r.top);
+  zoomAt(Math.exp(-dy * 0.0018), e.clientX - r.left, e.clientY - r.top);
 }, { passive: false });
 export {
   animT,

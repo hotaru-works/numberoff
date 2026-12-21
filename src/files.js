@@ -260,7 +260,7 @@ async function removePhoto(i) {
 }
 async function demo() {
   const a = await createImageBitmap(demoImg(false, ["品川 300", "あ 12-34"])), b = await createImageBitmap(demoImg(true, ["軽 580", "わ 5-67"]));
-  const i1 = { id: ++uid, name: "sample1", bmp: a, boxes: [rq(475, 440, 250, 125)], ok: false, cx: 0.5, cy: 0.5, cs: 1, st: "done", saved: true }, i2 = { id: ++uid, name: "sample2", bmp: b, boxes: [], ok: false, cx: 0.5, cy: 0.5, cs: 1, st: "done", saved: true };
+  const i1 = { id: ++uid, name: "sample1", bmp: a, boxes: [rq(475, 440, 250, 125)], ok: false, cx: 0.5, cy: 0.5, cs: 1, st: "done", demo: true, br: state.dBr, tx: state.dTx, cl: state.dCl, pl: { ...state.dPl } }, i2 = { id: ++uid, name: "sample2", bmp: b, boxes: [], ok: false, cx: 0.5, cy: 0.5, cs: 1, st: "done", demo: true, br: state.dBr, tx: state.dTx, cl: state.dCl, pl: { ...state.dPl } };
   thumb(i1);
   thumb(i2);
   state.items.push(i1, i2);
