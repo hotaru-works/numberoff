@@ -1,7 +1,7 @@
 // 架空ナンバーの設定パネル
 import { $ } from "../dom.js";
 import { pushHist } from "../editor/history.js";
-import { draw, rdraw } from "../editor/view.js";
+import { rdraw } from "../editor/view.js";
 import { tr } from "../i18n.js";
 import { isRealPlace, plCol, plateTexC } from "../render/plate.js";
 import { state } from "../state.js";
