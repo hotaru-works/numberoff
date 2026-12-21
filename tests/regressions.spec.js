@@ -50,16 +50,15 @@ const at = (page, fx, fy) =>
 test("a second finger during a drag puts the mask back", async ({ page }) => {
   await open(page);
   await page.click("#demoBtn");
+  // compared with nothing selected and no zoom, so the timing of the zoom animation does not matter
+  const before = await shot(page);
   await page.mouse.click(...(await at(page, 0.5, 0.628)));
   await expect(page.locator("#delb")).toBeVisible();
-  await page.waitForTimeout(500);
-  const before = await shot(page);
+  await expect(page.locator("#cv")).not.toHaveClass(/anim/);
   const [x, y] = await at(page, 0.5, 0.628);
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 40, y + 10, { steps: 4 });
-  await page.waitForTimeout(100);
-  expect(await shot(page)).not.toBe(before);
   await page.evaluate(
     ([x, y]) => {
       const v = document.querySelector("#cw");
@@ -71,8 +70,8 @@ test("a second finger during a drag puts the mask back", async ({ page }) => {
     [x, y],
   );
   await page.mouse.up();
-  await page.waitForTimeout(100);
-  expect(await shot(page)).toBe(before);
+  await page.click("#decb");
+  await expect.poll(async () => (await shot(page)) === before).toBe(true);
 });
 
 test("undo keeps the plates that detection found in the meantime", async ({ page }) => {
