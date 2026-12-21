@@ -246,3 +246,10 @@ test("a window height change (phone keyboard) keeps the zoom", async ({ page }) 
   await page.waitForTimeout(400);
   await expect(page.locator("#zl")).toHaveText(z0);
 });
+
+test("the developer's email is in the settings sheet and the privacy policy", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('#menu .dev[href^="mailto:hotaruworks.dev@gmail.com"]')).toHaveCount(1);
+  await page.goto("/privacy.html");
+  await expect(page.locator('a[href^="mailto:hotaruworks.dev@gmail.com"]')).toHaveCount(2);
+});
