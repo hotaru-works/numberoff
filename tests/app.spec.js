@@ -68,7 +68,8 @@ test("people who used the app before see what's new once per version", async ({ 
   });
   await page.reload();
   await expect(page.locator("#news")).toBeVisible();
-  await expect(page.locator("#news .dev")).toHaveAttribute("href", "https://www.instagram.com/kaito_camaro5/");
+  await expect(page.locator("#news .dev").first()).toHaveAttribute("href", "https://www.instagram.com/kaito_camaro5/");
+  await expect(page.locator("#news .dev").nth(1)).toHaveAttribute("href", /^mailto:hotaruworks\.dev@gmail\.com/);
   await page.click("#nwOk");
   await expect(page.locator("#news")).toBeHidden();
   // only once
