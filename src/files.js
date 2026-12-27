@@ -7,6 +7,7 @@ import { rq } from "./geometry.js";
 import { tr } from "./i18n.js";
 import { imageSize } from "./image-size.js";
 import { state } from "./state.js";
+import { setVideo } from "./ui/beta.js";
 import { msg } from "./ui/toast.js";
 import { thumb, ui } from "./ui/ui.js";
 function demoImg(yellow, t) {
@@ -111,7 +112,29 @@ function trimBmps() {
   if (state.BC && state.BC.it !== c) state.BC = null;
 }
 let uid = 0;
+const isVideo = (f) => f.type.startsWith("video/") || !f.type && /\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name || "");
+// the video part is loaded the first time a video is chosen
+async function addVideo(f) {
+  try {
+    (await import("./video/video.js")).openVideo(f);
+  } catch (_) {
+    msg(tr("この動画は開けませんでした"));
+  }
+}
 async function addFiles(files) {
+  if (document.body.classList.contains("vid")) return msg(tr("動画は1本ずつ開いてください"));
+  const vs = files.filter(isVideo);
+  if (vs.length) {
+    // dropped, or chosen through "all files", while the beta feature is off
+    if (!state.VIDEO) msg(tr("動画はベータ機能です"), { label: tr("オンにして開く"), fn: () => {
+      setVideo(true);
+      addVideo(vs[0]);
+    } });
+    else addVideo(vs[0]);
+    if (state.VIDEO && vs.length > 1) msg(tr("動画は1本ずつ開いてください"));
+    files = files.filter((f) => !vs.includes(f));
+    if (!files.length) return;
+  }
   const fresh = [];
   let bad = 0, first = true;
   for (const f of files) {

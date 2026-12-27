@@ -40,6 +40,8 @@ const state = {
   dCl: "auto",
   BC: null,
   BETA: true,
+  // hiding plates in videos: a beta feature, off until it is turned on in the "…" menu
+  VIDEO: false,
   dPl: { ...PL0 },
   mprog: 0
 };

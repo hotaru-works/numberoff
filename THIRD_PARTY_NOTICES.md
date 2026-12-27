@@ -9,6 +9,13 @@ NumberOFF includes or uses the following third-party components.
 - License: MIT
 - https://github.com/microsoft/onnxruntime
 
+## Mediabunny
+
+- Version: 1.66.8 (bundled, unmodified, into the video part of the app)
+- Copyright (c) Vanilagy and contributors
+- License: Mozilla Public License 2.0
+- https://github.com/Vanilagy/mediabunny
+
 ## License plate detection model (`model.onnx`)
 
 - Source: morsetechlab/yolov11-license-plate-detection (`license-plate-finetune-v1n.onnx`)
