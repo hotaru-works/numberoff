@@ -48,9 +48,10 @@ async function render0(it, i, n) {
   return { blob, scaled: s < lim, name: outName(i, n) + "." + ext };
 }
 let saveAt = /* @__PURE__ */ new Date();
-function outName(i, n) {
-  const d = saveAt, p = (v) => String(v).padStart(2, "0");
-  return "NumberOFF_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + (n > 1 ? "_" + p(i + 1) : "");
+const outName = (i, n) => stamp(saveAt) + (n > 1 ? "_" + String(i + 1).padStart(2, "0") : "");
+function stamp(d = /* @__PURE__ */ new Date()) {
+  const p = (v) => String(v).padStart(2, "0");
+  return "NumberOFF_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
 }
 // opens the share sheet with files that are ready; true when they were shared
 async function shareFiles(fs, list) {
@@ -124,5 +125,8 @@ addEventListener("beforeunload", (e) => {
 });
 export {
   CAN_SHARE,
-  save
+  download,
+  save,
+  shareFiles,
+  stamp
 };

@@ -20,6 +20,7 @@ const CSP = [
   `script-src 'self' 'wasm-unsafe-eval' ${ANALYTICS_SCRIPT}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
   `connect-src 'self' ${ANALYTICS_REPORT}`,
   "worker-src 'self'",
   "manifest-src 'self'",
@@ -63,7 +64,7 @@ const EN_DESC =
   "NumberOFF finds the license plates in your car photos and covers them automatically – a free web app and a natural-looking alternative to blurring or pixelating plates. No sign-up or install, and your photos never leave your phone or computer.";
 function enDict() {
   const src = readFileSync(resolve("src/i18n.js"), "utf8");
-  const a = src.indexOf("const EN = "), b = src.indexOf("\n});", a) + 4;
+  const a = src.indexOf("const EN = "), b = src.indexOf("\nconst tr = ", a);
   return new Function(src.slice(a, b) + "\nreturn EN;")();
 }
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");

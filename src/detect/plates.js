@@ -413,46 +413,57 @@ function shapeBoxes(bmp, bs, prior) {
     return rq(x, y, Math.min(W - x, b.w), Math.min(H - y, b.h));
   });
 }
+const yd = () => new Promise((r) => setTimeout(r, 0));
+// finds every plate in a picture (an ImageBitmap or a canvas) and returns its corners and score.
+// fast: for video frames - no tiles and no second look at each plate, because the frames before and after help
+async function findPlates(bmp, { fast = false, maxCars = 10, pg = () => {
+} } = {}) {
+  const W = bmp.width, H = bmp.height, T = fast ? [] : tilesOf(W, H);
+  let c = await infer(bmp, 0, 0, W, H, 0.2);
+  for (let k = 0; k < T.length; k++) {
+    pg(0.8 * (k + 1) / (T.length + 1));
+    await yd();
+    c = c.concat(await infer(bmp, ...T[k], 0.25));
+  }
+  const { crops, cars } = await carCrops(bmp);
+  for (const r of crops.slice(0, maxCars)) {
+    if (fast) await yd();
+    c = c.concat(await infer(bmp, ...r, 0.25));
+  }
+  // on a car: the plate's center lies inside a detected vehicle
+  const onCar = (r) => cars.some((v) => r.x + r.w / 2 > v.x && r.x + r.w / 2 < v.x + v.w && r.y + r.h / 2 > v.y && r.y + r.h / 2 < v.y + v.h);
+  const cc = nms(c, 0.4), ref = [];
+  let kk = 0;
+  for (const b of cc) {
+    pg(0.8 + 0.2 * kk++ / Math.max(1, cc.length));
+    await yd();
+    const r = fast ? b : await refine(bmp, b);
+    let q = plateFit(bmp, r);
+    if (!q && r !== b) q = plateFit(bmp, b);
+    if (q) {
+      if (colorOK(bmp, bbq(q))) ref.push({ q, s: b.s });
+    } else if (b.s >= 0.45 && (r.w / r.h >= 0.7 || onCar(r)) && r.w / r.h >= 0.4 && r.w / r.h <= 4.5 && colorOK(bmp, r) && (onCar(r) && (b.s >= SURE || b.s >= MAYBE && digitsOK(bmp, r, true)) || digitsOK(bmp, r))) ref.push(r);
+  }
+  const fq = ref.filter((r) => r.q).sort((a, b) => b.s - a.s), fit = [];
+  for (const f of fq) {
+    const B = bbq(f.q);
+    if (fit.every((o) => ovr(o.B, B) < 0.4)) fit.push({ q: f.q, B, s: f.s });
+  }
+  const rest = [];
+  for (const r of nms(ref.filter((r2) => !r2.q))) if (fit.every((o) => ovr(o.B, r) < 0.4) && rest.every((o) => ovr(o, r) < 0.4)) rest.push(r);
+  return [...fit.map((f) => ({ q: f.q, s: f.s })), ...shapeBoxes(bmp, rest, fit.length ? priorOf(fit) : null).map((n, i) => ({ q: n.q, s: rest[i].s }))];
+}
 async function detect(it) {
   try {
     await ensureBmp(it);
-    const bmp = it.bmp, W = bmp.width, H = bmp.height, T = tilesOf(W, H), yd = () => new Promise((r) => setTimeout(r, 0)), pg = (v) => {
+    const pg = (v) => {
       it.prog = v;
       if (it === state.items[state.cur]) busyUI();
     };
     it.t0 = performance.now();
     pg(0.03);
     await yd();
-    let c = await infer(bmp, 0, 0, W, H, 0.2);
-    for (let k = 0; k < T.length; k++) {
-      pg(0.8 * (k + 1) / (T.length + 1));
-      await yd();
-      c = c.concat(await infer(bmp, ...T[k], 0.25));
-    }
-    const { crops, cars } = await carCrops(bmp);
-    for (const r of crops) c = c.concat(await infer(bmp, ...r, 0.25));
-    // on a car: the plate's center lies inside a detected vehicle
-    const onCar = (r) => cars.some((v) => r.x + r.w / 2 > v.x && r.x + r.w / 2 < v.x + v.w && r.y + r.h / 2 > v.y && r.y + r.h / 2 < v.y + v.h);
-    const cc = nms(c, 0.4), ref = [];
-    let kk = 0;
-    for (const b of cc) {
-      pg(0.8 + 0.2 * kk++ / Math.max(1, cc.length));
-      await yd();
-      const r = await refine(bmp, b);
-      let q = plateFit(bmp, r);
-      if (!q && r !== b) q = plateFit(bmp, b);
-      if (q) {
-        if (colorOK(bmp, bbq(q))) ref.push({ q, s: b.s });
-      } else if (b.s >= 0.45 && (r.w / r.h >= 0.7 || onCar(r)) && r.w / r.h >= 0.4 && r.w / r.h <= 4.5 && colorOK(bmp, r) && (onCar(r) && (b.s >= SURE || b.s >= MAYBE && digitsOK(bmp, r, true)) || digitsOK(bmp, r))) ref.push(r);
-    }
-    const fq = ref.filter((r) => r.q).sort((a, b) => b.s - a.s), fit = [];
-    for (const f of fq) {
-      const B = bbq(f.q);
-      if (fit.every((o) => ovr(o.B, B) < 0.4)) fit.push({ q: f.q, B });
-    }
-    const rest = [];
-    for (const r of nms(ref.filter((r2) => !r2.q))) if (fit.every((o) => ovr(o.B, r) < 0.4) && rest.every((o) => ovr(o, r) < 0.4)) rest.push(r);
-    const add = [...fit.map((f) => ({ q: f.q })), ...shapeBoxes(bmp, rest, fit.length ? priorOf(fit) : null)].filter((n) => !it.boxes.some((o) => ovr(bbq(o.q), bbq(n.q)) > 0.4));
+    const found = await findPlates(it.bmp, { pg }), add = found.map((f) => ({ q: f.q })).filter((n) => !it.boxes.some((o) => ovr(bbq(o.q), bbq(n.q)) > 0.4));
     pg(1);
     if (add.length) {
       addFound(it, add);
@@ -465,6 +476,7 @@ async function detect(it) {
 export {
   carCrops,
   detect,
+  findPlates,
   fitAll,
   priorOf
 };

@@ -18,7 +18,7 @@ document.addEventListener("keydown", (e) => {
     mClose();
     return;
   }
-  if (e.target.closest("input,textarea") || !$("#ob").hidden || !$("#menu").hidden || !$("#iab").hidden || !$("#news").hidden || state.cur < 0) return;
+  if (e.target.closest("input,textarea") || !$("#ob").hidden || !$("#menu").hidden || !$("#iab").hidden || !$("#news").hidden || state.cur < 0 || document.body.classList.contains("vid")) return;
   const k = e.key, m = e.ctrlKey || e.metaKey, it = state.items[state.cur];
   if (m && k.toLowerCase() == "z") {
     e.preventDefault();
